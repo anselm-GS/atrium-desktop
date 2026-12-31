@@ -26,6 +26,7 @@ struct MenuBarTestAccess {
     }
 
     static HWND Hwnd(const MenuBar& bar) { return bar.surface_.Hwnd(); }
+    static std::wstring Clock(const MenuBar& bar) { return bar.Clock(); }
     static int Pressed(const MenuBar& bar) { return bar.pressed_; }
     static void CallApplyBackdrop(MenuBar& bar) { bar.ApplyBackdrop(); }
     static size_t AppSlotCount(const MenuBar& bar) { return bar.appSlots_.size(); }
@@ -256,6 +257,19 @@ TEST(MenuBarInteractionTest, StatusSpacingFollowsVisibleBoundsAcrossScales)
         MenuBar bar(GetModuleHandleW(nullptr), {}, false);
         MenuBarTestAccess::CheckStatusSpacing(bar, scale);
     }
+}
+
+TEST(MenuBarInteractionTest, ClockShowsSecondsOnlyWhenEnabled)
+{
+    MenuBar bar(GetModuleHandleW(nullptr), {}, false);
+    const auto colons = [](const std::wstring& text) {
+        return std::count(text.begin(), text.end(), L':');
+    };
+    EXPECT_EQ(colons(MenuBarTestAccess::Clock(bar)), 1);
+    bar.SetClockSeconds(true);
+    EXPECT_EQ(colons(MenuBarTestAccess::Clock(bar)), 2);
+    bar.SetClockSeconds(false);
+    EXPECT_EQ(colons(MenuBarTestAccess::Clock(bar)), 1);
 }
 
 TEST(MenuBarInteractionTest, TemplateRemovesTileKeepsInteriorAndSource)

@@ -244,10 +244,11 @@ std::wstring MenuBar::Clock() const
         wchar_t pattern[80]{};
         const bool hours24 =
             GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SSHORTTIME, pattern, int(std::size(pattern))) > 0 && wcschr(pattern, L'H') != nullptr;
-        GetTimeFormatEx(L"en-US", TIME_NOSECONDS, &st, hours24 ? L"HH:mm" : nullptr, time, int(std::size(time)));
+        GetTimeFormatEx(L"en-US", showClockSeconds_ ? 0 : TIME_NOSECONDS, &st,
+                        showClockSeconds_ ? (hours24 ? L"HH:mm:ss" : L"h:mm:ss tt") : (hours24 ? L"HH:mm" : nullptr), time, int(std::size(time)));
     } else {
         GetDateFormatEx(L"zh-CN", 0, &st, L"M月d日 ddd", date, int(std::size(date)), nullptr);
-        GetTimeFormatEx(L"zh-CN", 0, &st, L"HH:mm", time, int(std::size(time)));
+        GetTimeFormatEx(L"zh-CN", 0, &st, showClockSeconds_ ? L"HH:mm:ss" : L"HH:mm", time, int(std::size(time)));
     }
     return std::wstring(date) + L"  " + time;
 }

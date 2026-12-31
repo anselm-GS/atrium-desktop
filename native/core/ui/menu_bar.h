@@ -467,6 +467,8 @@ public:
     // a live tray icon. UI thread.
     void Apply(bool on, MenuBarStyle style, const std::vector<std::wstring>& items, const std::vector<PinnedApp>& apps, bool monochrome,
                const MenuBarVisibility& visibility = {}, bool appsRunningOnly = false);
+    // Whether the clock shows seconds (settings.showClockSeconds). UI thread.
+    void SetClockSeconds(bool show);
     // Pictures of the active icon pack replace the kept apps' own icons (docs/ICON-PACKS.md);
     // nullptr returns to the Windows icons. Live tray icons keep theirs. UI thread.
     void SetIconPack(std::shared_ptr<IconPack> pack);
@@ -690,6 +692,7 @@ private:
     std::map<HWND, std::pair<int, ULONGLONG>> raises_;
     MenuBarStyle style_ = MenuBarStyle::Light; // as chosen
     bool monochrome_ = true;
+    bool showClockSeconds_ = false;
     MenuBarVisibility visibility_; // when to step aside (never keeps its strip of the screen)
     bool systemLight_ = true;                  // Windows' theme, for MenuBarStyle::System
     MenuBarStyle Look() const { return style_ != MenuBarStyle::System ? style_ : systemLight_ ? MenuBarStyle::Light : MenuBarStyle::Dark; }

@@ -193,6 +193,19 @@ void MenuBar::Apply(bool on, MenuBarStyle style, const std::vector<std::wstring>
     StopBar();
 }
 
+void MenuBar::SetClockSeconds(bool show)
+{
+    if (showClockSeconds_ == show)
+        return;
+    showClockSeconds_ = show;
+    if (!on_)
+        return;
+    clock_ = Clock();
+    ScheduleClockTimer();
+    Layout();
+    surface_.Invalidate();
+}
+
 bool MenuBar::SettleAppDropForApply(bool appsChanged, bool slotsModeChanged)
 {
     if ((appsChanged || slotsModeChanged) && (appDragging_ || appDragArmed_))
@@ -971,6 +984,10 @@ void MenuBar::ScheduleClockTimer()
         return;
     SYSTEMTIME st{};
     GetLocalTime(&st);
+    if (showClockSeconds_) {
+        SetTimer(surface_.Hwnd(), kClockTimer, NextSecondDelayMs(st.wMilliseconds), nullptr);
+        return;
+    }
     const UINT elapsedMs = UINT(st.wSecond) * 1000U + UINT(st.wMilliseconds);
     const UINT delayMs = std::clamp<UINT>(elapsedMs < 60000U ? (60000U - elapsedMs + 50U) : 60050U, 250U, 60100U);
     SetTimer(surface_.Hwnd(), kClockTimer, delayMs, nullptr);
