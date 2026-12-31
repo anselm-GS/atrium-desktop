@@ -64,11 +64,13 @@ jobs:
           $cert = (Get-AuthenticodeSignature signed/Atrium.exe).SignerCertificate
           if ($cert.Thumbprint -ne $thumbprint) { throw 'Unexpected test signer' }
 
-          # Trust the pinned self-signed certificate only on this disposable runner.
-          $store = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'CurrentUser')
+          # CurrentUser Root can prompt for consent on a headless runner.
+          # Temporarily trust only the pinned signer on this disposable Windows VM.
+          $store = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'LocalMachine')
           $store.Open('ReadWrite')
           try {
             $store.Add($cert)
+            Write-Host "Installed pinned test certificate for verification"
             $files = 'Atrium.exe', 'AtriumIndexer.exe', 'Settings/Atrium.Settings.exe',
                      'Settings/Atrium.Settings.dll', 'Settings/Update.ps1', 'Uninstall.ps1'
             foreach ($file in $files) {
