@@ -16,6 +16,7 @@
 
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -72,6 +73,9 @@ private:
     WindowPeek peek_;
     std::wstring key_;
     std::vector<Card> cards_;
+    // Per app: the order its cards were first shown in, so a click that reorders the
+    // task model's most-recently-active window list does not shuffle the previews.
+    std::unordered_map<std::wstring, std::vector<HWND>> order_;
     IconImage icon_;
     POINT anchor_{};
     BarEdge edge_ = BarEdge::Bottom;

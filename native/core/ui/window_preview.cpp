@@ -103,11 +103,17 @@ void WindowPreview::SetWindows(const std::vector<HWND>& windows)
 {
     const HWND hovered = hover_ >= 0 && size_t(hover_) < cards_.size() ? cards_[size_t(hover_)].window : nullptr;
     const HWND pressed = pressed_ >= 0 && size_t(pressed_) < cards_.size() ? cards_[size_t(pressed_)].window : nullptr;
-    // Keep the cards (and their thumbnails) of windows still there, in the group's order.
+    auto& order = order_[key_];
+    std::erase_if(order, [](HWND h) { return !IsWindow(h) || !IsWindowVisible(h); });
+    std::erase_if(order, [&](HWND h) { return std::ranges::find(windows, h) == windows.end(); });
+    std::vector<HWND> shown = order;
+    for (HWND h : windows)
+        if (IsWindow(h) && IsWindowVisible(h) && std::ranges::find(shown, h) == shown.end())
+            shown.push_back(h);
+    order = shown;
+    // Keep the cards (and their thumbnails) of windows still there, in a stable order.
     std::vector<Card> next;
-    for (HWND h : windows) {
-        if (!IsWindow(h) || !IsWindowVisible(h))
-            continue;
+    for (HWND h : shown) {
         auto old = std::ranges::find_if(cards_, [&](const Card& c) { return c.window == h; });
         Card c;
         if (old != cards_.end()) {
