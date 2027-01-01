@@ -285,6 +285,15 @@ Require(parsed.ShowClockSeconds && parsed.ShowClock &&
 Require(BarSettings.FromJson(JsonNode.Parse("""{"showClockSeconds":"bad"}""")!.AsObject(),
         new() { ShowClockSeconds = true }).ShowClockSeconds,
     "Malformed clock seconds must retain the current value.");
+var menuClock = new BarSettings { ShowClock = false, MenuBar = true, MenuBarItems = ["clock"], ShowClockSeconds = true };
+Require(menuClock.CanShowClockSeconds, "A menu bar clock alone must allow showing seconds.");
+menuClock.MenuBar = false;
+Require(!menuClock.CanShowClockSeconds, "A disabled menu bar must not enable the seconds control.");
+menuClock.MenuBar = true;
+menuClock.MenuBarItems.Clear();
+Require(!menuClock.CanShowClockSeconds && menuClock.ShowClockSeconds, "Hiding both clocks must keep the saved seconds preference.");
+menuClock.ShowClock = true;
+Require(menuClock.CanShowClockSeconds, "The taskbar clock must still work independently.");
 Require(!BarSettings.FromJson([], new()).TaskbarRightPrimaryOnly, "Old files must keep right-side elements on every display.");
 Require(BarSettings.FromJson([], settings).TaskbarRightPrimaryOnly, "Partial updates must retain primary-only visibility.");
 Require(BarSettings.FromJson(JsonNode.Parse("""{"taskbarRightPrimaryOnly":"bad"}""")!.AsObject(), settings).TaskbarRightPrimaryOnly,
