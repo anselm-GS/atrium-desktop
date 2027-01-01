@@ -27,7 +27,7 @@ namespace atrium {
 
 namespace {
 
-constexpr UINT_PTR kClockTimer = 0x4D31, kPointerTimer = 0x4D32, kTipTimer = 0x4D33, kRemoveRetryTimer = 0x4D34, kStackTimer = 0x4D35;
+constexpr UINT_PTR kPointerTimer = 0x4D32, kTipTimer = 0x4D33, kRemoveRetryTimer = 0x4D34, kStackTimer = 0x4D35;
 constexpr UINT kPointerMs = 50, kRemoveRetryMs = 1000, kStackMs = 1000;
 constexpr DWORD kSysMonMs = 1000, kSysMonWarmupMs = 250;
 constexpr ULONGLONG kLeaveMs = 450;
@@ -172,7 +172,8 @@ void MenuBar::Apply(bool on, MenuBarStyle style, const std::vector<std::wstring>
     const bool appsChanged = apps != apps_;
     const bool slotsModeChanged = appsRunningOnly != appsRunningOnly_;
     const bool settleDrop = SettleAppDropForApply(appsChanged, slotsModeChanged);
-    const bool changed = style != style_ || items != shownItems_ || appsChanged || slotsModeChanged;
+    const bool itemsChanged = items != shownItems_;
+    const bool changed = style != style_ || itemsChanged || appsChanged || slotsModeChanged;
     style_ = style;
     if (style_ == MenuBarStyle::System)
         systemLight_ = MenuBarSystemUsesLight();
@@ -180,6 +181,8 @@ void MenuBar::Apply(bool on, MenuBarStyle style, const std::vector<std::wstring>
     appsRunningOnly_ = appsRunningOnly;
     ApplyKeptApps(apps, appsChanged, slotsModeChanged);
     if (on == on_) {
+        if (on && itemsChanged)
+            RefreshClock();
         if (on && appsChanged)
             LoadAppIcons();
         ApplyBarWhileOn(on, visibilityChanged, changed, iconsChanged, settleDrop);
@@ -198,12 +201,7 @@ void MenuBar::SetClockSeconds(bool show)
     if (showClockSeconds_ == show)
         return;
     showClockSeconds_ = show;
-    if (!on_)
-        return;
-    clock_ = Clock();
-    ScheduleClockTimer();
-    Layout();
-    surface_.Invalidate();
+    RefreshClock();
 }
 
 bool MenuBar::SettleAppDropForApply(bool appsChanged, bool slotsModeChanged)
@@ -255,10 +253,8 @@ void MenuBar::StartBar()
     surface_.SetRegion({});
     // A full-screen app coming to the front: the bar steps aside (UpdateShown).
     SyncForegroundHooks();
-    clock_ = Clock();
     UpdateSources();
     Place();
-    ScheduleClockTimer();
     SetTimer(surface_.Hwnd(), kStackTimer, kStackMs, nullptr);
     Log(L"menubar: on (%s%s)", style_ == MenuBarStyle::System ? L"system, " : L"",
         Look() == MenuBarStyle::Dark        ? L"dark" :
@@ -517,8 +513,7 @@ void MenuBar::ReloadLanguage()
         weatherSource_->Refresh();
     if (!on_)
         return;
-    clock_ = Clock();
-    ScheduleClockTimer();
+    RefreshClock();
     Layout();
     surface_.Invalidate();
 }
@@ -564,6 +559,7 @@ void MenuBar::Place(bool reRegister)
         monitor_ = nullptr;
         hasMonitorAbove_ = false;
         shown_ = false;
+        RefreshClock();
         FinishHide(true);
         UpdateAppBar(false);
         return;
@@ -718,6 +714,7 @@ void MenuBar::UpdateShown()
     if (want == shown_ && (!want ? (!surface_.Visible() || slide_.retracting) : (surface_.Visible() && osVisible && !slide_.retracting)))
         return;
     shown_ = want;
+    RefreshClock();
     if (!want) {
         if (hwnd && GetCapture() == hwnd)
             ReleaseCapture();
@@ -947,6 +944,7 @@ void MenuBar::ReleaseAppBar()
     on_ = false;
     shown_ = false;
     if (HWND hwnd = surface_.Hwnd()) {
+        KillTimer(hwnd, kClockTimer);
         KillTimer(hwnd, kStackTimer);
         KillTimer(hwnd, kFinishHideTimer);
     }
@@ -978,19 +976,30 @@ void MenuBar::UpdateAppBar(bool on, bool reRegister)
     }
 }
 
-void MenuBar::ScheduleClockTimer()
+void MenuBar::RefreshClock()
 {
-    if (!on_ || !surface_.Hwnd())
+    const HWND hwnd = surface_.Hwnd();
+    if (!hwnd)
         return;
-    SYSTEMTIME st{};
-    GetLocalTime(&st);
-    if (showClockSeconds_) {
-        SetTimer(surface_.Hwnd(), kClockTimer, NextSecondDelayMs(st.wMilliseconds), nullptr);
+    // Also ignore a WM_TIMER queued just before the item or bar disappeared.
+    if (!on_ || !shown_ || !Shows(L"clock")) {
+        KillTimer(hwnd, kClockTimer);
         return;
     }
+    SYSTEMTIME st{};
+    GetLocalTime(&st);
     const UINT elapsedMs = UINT(st.wSecond) * 1000U + UINT(st.wMilliseconds);
-    const UINT delayMs = std::clamp<UINT>(elapsedMs < 60000U ? (60000U - elapsedMs + 50U) : 60050U, 250U, 60100U);
-    SetTimer(surface_.Hwnd(), kClockTimer, delayMs, nullptr);
+    const UINT minuteDelay = std::clamp<UINT>(elapsedMs < 60000U ? (60000U - elapsedMs + 50U) : 60050U, 250U, 60100U);
+    SetTimer(hwnd, kClockTimer, showClockSeconds_ ? NextSecondDelayMs(st.wMilliseconds) : minuteDelay, nullptr);
+    std::wstring now = Clock(st);
+    if (now == clock_)
+        return;
+    // LayoutStatusEntries measures with zeroes, so a digit change only needs paint.
+    const bool resize = !std::ranges::equal(clock_, now, {}, ClockSample, ClockSample);
+    clock_ = std::move(now);
+    if (resize)
+        Layout();
+    surface_.Invalidate();
 }
 
 bool MenuBar::HandleAppBarNotice(WPARAM w, LPARAM l)
@@ -1087,12 +1096,7 @@ bool MenuBar::Message(UINT m, WPARAM w, LPARAM l, LRESULT& result)
         return false;
     }
     if (m == WM_TIMECHANGE) {
-        if (on_) {
-            clock_ = Clock();
-            ScheduleClockTimer();
-            Layout();
-            surface_.Invalidate();
-        }
+        RefreshClock();
         return false;
     }
     if (m == kMsgWeather || m == kMsgIcons || m == kMsgRadio || m == kMsgSysMon)
@@ -1128,14 +1132,7 @@ bool MenuBar::Message(UINT m, WPARAM w, LPARAM l, LRESULT& result)
 bool MenuBar::TimerMessage(WPARAM w)
 {
     if (w == kClockTimer) {
-        if (!on_)
-            return true;
-        if (std::wstring now = Clock(); now != clock_) {
-            clock_ = std::move(now);
-            Layout();
-            surface_.Invalidate();
-        }
-        ScheduleClockTimer();
+        RefreshClock();
         return true;
     }
     if (w == kStackTimer) {

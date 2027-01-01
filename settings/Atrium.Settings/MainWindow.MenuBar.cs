@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -332,7 +333,11 @@ public sealed partial class MainWindow
     private IEnumerable<ToggleTile> MenuBarFeatureToggles() =>
         new[] { TrayMenuBarSwitch, ImeMenuBarSwitch, StatusMenuBarSwitch, ClockMenuBarSwitch, _npMenuBarSwitch, _spMenuBarSwitch }.OfType<ToggleTile>();
 
-    private void OnMenuBarToggled(object s, RoutedEventArgs e) => Set(x => x.MenuBar = SideMenuBar.MenuBarSwitch.IsOn);
+    private void OnMenuBarToggled(object s, RoutedEventArgs e) => Set(x =>
+    {
+        x.MenuBar = SideMenuBar.MenuBarSwitch.IsOn;
+        UpdateClockOptions();
+    });
 
     // The show mode, as the taskbar's: dodge also applies to never/fullscreen, "Hide for full-screen apps" only to never.
     private void OnMenuBarAutoHideChecked(object s, RoutedEventArgs e)
@@ -368,6 +373,7 @@ public sealed partial class MainWindow
             var shown = new HashSet<string>(x.MenuBarItems);
             if (tile.IsOn) shown.Add(id); else shown.Remove(id);
             x.MenuBarItems = [.. BarSettings.MenuBarItemIds.Where(shown.Contains)];
+            if (id == "clock") UpdateClockOptions();
         });
         RefreshMenuBarPreview();
     }
@@ -473,7 +479,7 @@ public sealed partial class MainWindow
     // The network speed's arrow (Canvas::Arrow): as tall as the capitals, in the small icons' stroke.
     private static Microsoft.UI.Xaml.Shapes.Path Arrow(bool down, Color ink) => ArrowGlyph.Create(Design.TypeBody, down, ink);
 
-    private static FrameworkElement MenuBarEntry(string id, bool light)
+    private FrameworkElement MenuBarEntry(string id, bool light)
     {
         var ink = MenuBarInk(light, Design.InkText);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Design.MenuBarPairGap, VerticalAlignment = VerticalAlignment.Center };
@@ -512,7 +518,12 @@ public sealed partial class MainWindow
                 Canvas.SetLeft(ime, imeW / 2);
                 Canvas.SetTop(ime, Design.IconSmBox / 2);
                 return imeBox;
-            case "clock": return MenuBarText(PreviewClock.Now.ToString(Loc.English ? "ddd MMM d  h:mm tt" : "M月d日 ddd  HH:mm", Loc.DateCulture), ink);
+            case "clock":
+                bool seconds = CurrentSettings.ShowClockSeconds;
+                bool hours24 = !Loc.English || CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H');
+                string date = Loc.English ? "ddd MMM d  " : "M月d日 ddd  ";
+                string time = hours24 ? (seconds ? "HH:mm:ss" : "HH:mm") : (seconds ? "h:mm:ss tt" : "h:mm tt");
+                return MenuBarText(PreviewClock.Now.ToString(date + time, Loc.DateCulture), ink);
             case "weather":
                 row.Children.Add(IconBox(SunGlyph(Design.IconSmCircle / 0.86, ink), Design.IconSmCircle)); // the rays span 0.86 of the sun's box
                 row.Children.Add(MenuBarText("23°", ink));

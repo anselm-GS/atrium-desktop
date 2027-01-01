@@ -28,7 +28,7 @@
 | `height` | number | 32–160 DIP | 60 | |
 | `margin` | number | 0–400 DIP | 10 | 与工作区底边的距离 |
 | `showClock` | bool | | true | 时钟与日期 |
-| `showClockSeconds` | bool | | false | 时钟在分钟之后显示秒；时间仍取系统的时间格式（含秒的长格式，系统格式没有秒时在分钟之后补上） |
+| `showClockSeconds` | bool | | false | 任务栏和菜单栏的时钟共用此开关。任务栏沿用系统时间格式，菜单栏在原有时间格式的分钟之后显示秒。隐藏时钟会保留偏好 |
 | `showTray` | bool | | true | 系统托盘入口 |
 | `trayHost` | bool | | true | “接管托盘图标”：Atrium 用自己的 Shell_TrayWnd 窗口接收各应用的托盘图标（实时图片、回调消息），并原样转发给 Explorer；点击按系统托盘协议直接发给应用。关闭时从 Explorer 的托盘读取。切换后立即生效（见 docs/TRAY.md） |
 | `showStart` | bool | | true | 任务栏左侧的开始按钮 |

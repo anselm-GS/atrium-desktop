@@ -582,7 +582,9 @@ private:
     bool HandleStateMessage(UINT m, WPARAM w, LPARAM l);
     bool MouseMessage(UINT m, WPARAM w, POINT pt);
     bool TimerMessage(WPARAM w);
-    void ScheduleClockTimer();
+    void RefreshClock();
+    static constexpr UINT_PTR kClockTimer = 0x4D31;
+    static wchar_t ClockSample(wchar_t c) { return c >= L'1' && c <= L'9' ? L'0' : c; }
     void TickNetwork();
     void Paint(Canvas& c);
     void PaintGroup(Canvas& c, const InkField& field, size_t begin, size_t end, InkFade& fade);
@@ -673,7 +675,7 @@ private:
     void PressApp(size_t slot, RECT anchor);
     void Press(int index);
     void PressMediaKey();
-    std::wstring Clock() const;
+    std::wstring Clock(const SYSTEMTIME& now) const;
     float TextWidth(const std::wstring& s, bool bold) const; // DIP
     bool Shows(const wchar_t* id) const;
 

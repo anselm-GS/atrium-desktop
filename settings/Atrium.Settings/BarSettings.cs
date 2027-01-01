@@ -48,6 +48,7 @@ internal sealed partial class BarSettings
     public bool AutoWidth { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowClockSeconds { get; set; }        // seconds after the minutes (off unless chosen)
+    internal bool CanShowClockSeconds => ShowClock || (MenuBar && MenuBarItems.Contains("clock"));
     public bool ShowTray { get; set; } = true;
     public bool TrayHost { get; set; } = true;         // Atrium receives the apps' tray icons itself
     public bool ShowStart { get; set; } = true;        // the start button at the left of the taskbar

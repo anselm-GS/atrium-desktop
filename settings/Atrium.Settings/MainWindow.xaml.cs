@@ -576,8 +576,9 @@ public sealed partial class MainWindow : Window, IDisposable
     // Seconds only matter while the clock itself is shown.
     private void UpdateClockOptions()
     {
-        ClockSecondsSwitch.IsEnabled = CurrentSettings.ShowClock;
-        ClockSecondsSwitch.Opacity = CurrentSettings.ShowClock ? 1 : Design.ControlDisabledContent;
+        bool enabled = CurrentSettings.CanShowClockSeconds;
+        ClockSecondsSwitch.IsEnabled = enabled;
+        ClockSecondsSwitch.Opacity = enabled ? 1 : Design.ControlDisabledContent;
     }
 
     private void OnBarContentToggled(object sender, RoutedEventArgs e) => Set(s =>
