@@ -220,6 +220,13 @@ Require(excludedMalformed.StageExcluded.SequenceEqual(excluded.StageExcluded),
 Require(!BarSettings.FromJson([], new()).ShowClockSeconds, "Old files must keep the clock at minutes.");
 Require(!new BarSettings().MagnifyNear && !BarSettings.FromJson([], new()).MagnifyNear,
     "Icons must not magnify above the bar unless chosen.");
+var taskView = BarSettings.FromJson(JsonNode.Parse("""{"showTaskView":true}""")!.AsObject(), new());
+Require(!BarSettings.FromJson([], new()).ShowTaskView && taskView.ShowTaskView && !taskView.ShowDesktop &&
+    !new BarSettings().SameAs(taskView) && BarSettings.FromJson(taskView.ToJson(), new()).SameAs(taskView),
+    "Task View must be opt-in, independent of Show Desktop, saved and tracked for revert.");
+Require(BarSettings.FromJson([], taskView).ShowTaskView &&
+    BarSettings.FromJson(JsonNode.Parse("""{"showTaskView":"bad"}""")!.AsObject(), taskView).ShowTaskView,
+    "Missing or malformed Task View flags must retain the current value.");
 Require(!new BarSettings().ShowDesktop && BarSettings.FromJson(JsonNode.Parse("""{"showDesktop":true}""")!.AsObject(), new()).ShowDesktop &&
     !new BarSettings().SameAs(BarSettings.FromJson(JsonNode.Parse("""{"showDesktop":true}""")!.AsObject(), new())),
     "The Show Desktop slot is off by default and turning it on is saved.");

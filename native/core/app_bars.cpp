@@ -776,6 +776,7 @@ void ConfigureBar(Bar& bar)
     bar.onStartMenu = ShowStartMenu;
     bar.onNotifyClick = [](RECT) { g_app.notes->ToggleCenter(); };
     bar.onTrayClick = ToggleTray;
+    bar.onTaskViewClick = [] { SendWinShortcut(VK_TAB); };
     bar.onDesktopClick = [] { SendWinShortcut('D'); }; // the system's Show Desktop: a second click brings the windows back
     bar.onStatusClick = ToggleControl;
     g_app.extras->ConfigureBar(bar);

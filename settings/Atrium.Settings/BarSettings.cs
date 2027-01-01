@@ -62,6 +62,7 @@ internal sealed partial class BarSettings
     public string StartIcon { get; set; } = "";
     public bool ShowStatus { get; set; } = true;
     public bool ShowNotifications { get; set; } = true;
+    public bool ShowTaskView { get; set; }
     public bool ShowDesktop { get; set; }              // the Show Desktop slot at the bar's right end
     public bool ShowRunning { get; set; } = true;
     public bool BarCombine { get; set; } = true;       // an app's windows share its icon; off: each window has one (#503)
@@ -317,6 +318,7 @@ internal sealed partial class BarSettings
         ShowTray == o.ShowTray && TrayHost == o.TrayHost && ShowStart == o.ShowStart && StartTray == o.StartTray &&
         StartStatus == o.StartStatus && StartCentered == o.StartCentered && StartWithBar == o.StartWithBar &&
         StartHideLabels == o.StartHideLabels && StartSize == o.StartSize && StartIcon == o.StartIcon &&
+        ShowTaskView == o.ShowTaskView &&
         ShowStatus == o.ShowStatus && ShowNotifications == o.ShowNotifications && ShowDesktop == o.ShowDesktop &&
         ShowRunning == o.ShowRunning && BarCombine == o.BarCombine && Launchpad == o.Launchpad && ShowLaunchpad == o.ShowLaunchpad &&
         LaunchpadMaterial == o.LaunchpadMaterial && LaunchpadLayout == o.LaunchpadLayout &&

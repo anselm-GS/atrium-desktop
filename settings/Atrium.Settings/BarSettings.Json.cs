@@ -43,6 +43,7 @@ internal sealed partial class BarSettings
             ["startHideLabels"] = StartHideLabels,
             ["showStatus"] = ShowStatus,
             ["showNotifications"] = ShowNotifications,
+            ["showTaskView"] = ShowTaskView,
             ["showDesktop"] = ShowDesktop,
             ["autoWidth"] = AutoWidth,
             ["showRunning"] = ShowRunning,
@@ -378,6 +379,7 @@ internal sealed partial class BarSettings
         s.StartIcon = startIcon is "small" or "medium" or "large" or "xlarge" ? startIcon : "";
         s.ShowStatus = Flag("showStatus", f.ShowStatus);
         s.ShowNotifications = Flag("showNotifications", f.ShowNotifications);
+        s.ShowTaskView = Flag("showTaskView", f.ShowTaskView);
         s.ShowDesktop = Flag("showDesktop", f.ShowDesktop);
         s.AutoWidth = Flag("autoWidth", f.AutoWidth);
         s.ShowRunning = Flag("showRunning", f.ShowRunning);

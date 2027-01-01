@@ -104,6 +104,7 @@ struct Settings {
     bool showTray = true;
     bool showStatus = true;
     bool showNotifications = true;
+    bool showTaskView = false;       // open Windows Task View (Win+Tab)
     bool showDesktop = false;        // the Show Desktop slot at the bar's right end
     bool showRunning = true;
     bool barCombine = true;          // an app's windows share its icon; off: each window has one (#503)

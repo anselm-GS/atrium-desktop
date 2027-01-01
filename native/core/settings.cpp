@@ -183,6 +183,7 @@ void ReadBarSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"showTray", s.showTray);
     flag(L"showStatus", s.showStatus);
     flag(L"showNotifications", s.showNotifications);
+    flag(L"showTaskView", s.showTaskView);
     flag(L"showDesktop", s.showDesktop);
     flag(L"autoWidth", s.autoWidth);
     flag(L"showRunning", s.showRunning);
@@ -490,6 +491,7 @@ void WriteBarJson(const json::JsonObject& o, const Settings& s)
     flag(L"showTray", s.showTray);
     flag(L"showStatus", s.showStatus);
     flag(L"showNotifications", s.showNotifications);
+    flag(L"showTaskView", s.showTaskView);
     flag(L"showDesktop", s.showDesktop);
     flag(L"autoWidth", s.autoWidth);
     flag(L"showRunning", s.showRunning);

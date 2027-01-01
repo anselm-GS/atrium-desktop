@@ -85,6 +85,11 @@ void CheckClockAndBadgeSettings(Settings& settings, Settings& parsed)
         settings.dockDisplayMode = mode;
         EXPECT_TRUE(Settings::FromJson(settings.ToJson(), Settings{}, parsed) && parsed.dockDisplayMode == mode) << "every Dock mode survives saving";
     }
+    EXPECT_TRUE(Settings::FromJson(LR"({})", Settings{}, parsed) && !parsed.showTaskView);
+    Settings taskView;
+    taskView.showTaskView = true;
+    EXPECT_TRUE(Settings::FromJson(taskView.ToJson(), Settings{}, parsed) && parsed.showTaskView && !parsed.showDesktop);
+    EXPECT_TRUE(Settings::FromJson(LR"({"showTaskView":"bad"})", taskView, parsed) && parsed.showTaskView);
     settings.showClockSeconds = true;
     EXPECT_TRUE(Settings::FromJson(settings.ToJson(), Settings{}, parsed) && parsed.showClockSeconds) << "clock seconds survive saving";
     EXPECT_TRUE(Settings::FromJson(LR"({})", Settings{}, parsed) && !parsed.showClockSeconds && parsed.showClock && parsed.barBadges)
