@@ -11,10 +11,11 @@
 // system's acrylic blur of what is behind, tinted), transparent (no backdrop; the ink follows what is
 // behind it region by region, as the bar's popups do: an invisible piece of the bar's glass measures it).
 // App icons can use the same ink as the controls or keep their original colours. When it steps
-// aside follows menuBarAutoHide, as the taskbar's autoHide: never (its strip stays, maximized
+// aside follows menuBarAutoHide: never (its strip stays, maximized
 // windows end below it, a full-screen app takes the screen unless menuBarFullscreenHide is off),
-// fullscreen (a maximized, tiled or full-screen window takes the screen) or always (only the
-// top edge brings it back). menuBarDodge also hides it under an overlapping window.
+// fullscreen (a maximized, tiled or full-screen window takes the screen), always (only the top
+// edge brings it back), or desktop (no edge reveal while another app is in front). menuBarDodge
+// also hides the bar under an overlapping window in never and fullscreen modes.
 #pragma once
 
 #include "icon_image.h"
@@ -269,9 +270,10 @@ IconImage MenuBarMask(const IconImage& image);
 
 // When the menu bar steps aside (menuBarAutoHide, menuBarFullscreenHide, menuBarDodge).
 struct MenuBarVisibility {
-    std::wstring autoHide = L"never"; // never | fullscreen | always
+    std::wstring autoHide = L"never"; // never | fullscreen | always | desktop
     bool fullscreenHide = true;            // never mode: a full-screen app in front steps it aside
     bool dodge = false;                    // also when an ordinary window overlaps the bar
+    bool DesktopOnly() const { return autoHide == L"desktop"; }
     bool operator==(const MenuBarVisibility&) const = default;
 };
 
@@ -609,6 +611,7 @@ private:
     void FinishHide(bool force = false);
     void UpdateFullscreenStepping();
     void ShowOrRaiseSurface(HWND hwnd, bool wasVisible, bool osVisible);
+    bool OtherAppInFront() const;
     void WatchPointer();
     struct CoverScan {
         HWND cover = nullptr;

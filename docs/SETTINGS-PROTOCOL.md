@@ -52,8 +52,8 @@
 | `barEdge` | string | `bottom` / `top` / `left` / `right` | `bottom` | 栏停靠的屏幕边缘：底部、顶部、左侧或右侧；其他值视为 `bottom` |
 | `statusStyle` | string | `ring` / `icons` | `ring` | 状态栏的样子：Wi-Fi 外面一圈电量或音量的圆环；或者像 Windows 任务栏那样并排的网络、音量、电池三个图标（自绘，跟随字色）。点按都打开控制中心 |
 | `menuBar` | bool | | false | 主显示器顶部的菜单栏（仿 macOS）：左侧是 Atrium，点击打开设置中心（对应 macOS 的苹果菜单位置）；右侧是 `menuBarItems` 选中的项目，图标统一用菜单栏的单色。何时让开见 `menuBarAutoHide` |
-| `menuBarAutoHide` | string | `never` / `fullscreen` / `always` | `never` | 菜单栏的显示方式（与任务栏的 `autoHide` 同构）：常驻（占住屏幕顶部一条，最大化的窗口停在它下面，全屏应用在前时让开，见 `menuBarFullscreenHide`）、全屏时隐藏（本显示器有最大化、分屏铺满或全屏的窗口时让开，退出后回来，不为窗口留位置）、自动隐藏（指针碰屏幕顶边再滑出来）。其他值视为 `never` |
-| `menuBarDodge` | bool | | false | 仅常驻或全屏时隐藏：有普通窗口盖住菜单栏的条时也让开，指针碰屏幕顶边唤出；自动隐藏下无效 |
+| `menuBarAutoHide` | string | `never` / `fullscreen` / `always` / `desktop` | `never` | 常驻（占住屏幕顶部一条，最大化的窗口停在它下面，全屏应用在前时让开，见 `menuBarFullscreenHide`）、全屏时隐藏（本显示器有最大化、分屏铺满或全屏的窗口时让开，退出后回来，不为窗口留位置）、自动隐藏（指针碰屏幕顶边再滑出来）、仅在桌面显示（本显示器有应用在前台或窗口遮挡菜单栏时立即隐藏，不预留位置，指针碰顶边不会唤出）。其他值视为 `never` |
+| `menuBarDodge` | bool | | false | 仅常驻或全屏时隐藏：有普通窗口盖住菜单栏的条时也让开，指针碰屏幕顶边唤出；自动隐藏和仅在桌面显示时忽略此开关 |
 | `menuBarFullscreenHide` | bool | | true | 仅常驻（`menuBarAutoHide` 为 `never`）时：全屏应用（全屏视频、F11）在前时菜单栏让开，退出全屏后回来；最大化的窗口不算全屏。游戏与独占全屏无论如何都会让开 |
 | `menuBarApps` | object[] | 与 `pins` 的项相同 | `[]` | 固定在菜单栏上的应用，排在右侧项目的左边：可在设置中心用启动台挑选（「添加应用…」），也可从托盘面板把正在运行应用的实时托盘图标拖到菜单栏；最多 16 个，没有 `path` 或 `aumid` 的项丢弃。默认（`menuBarAppsRunningOnly` 关着）固定的应用始终显示：有实时托盘图标时显示托盘图标，点击和菜单与托盘一致；没有时显示应用自己的图标，点击启动应用，作为快捷入口，位置保持不变 |
 | `menuBarAppsRunningOnly` | bool | | false | 菜单栏应用只在运行时显示：开着时，只有当前存在实时托盘图标的应用才实际显示，应用退出后隐藏，重新运行并出现托盘图标后按原顺序恢复；关着时（默认，兼容旧行为），固定的应用始终显示，未运行的应用显示自己的图标并作为快捷入口 |

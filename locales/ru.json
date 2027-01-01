@@ -392,6 +392,7 @@
   "Only on the primary display": "Только на основном дисплее",
   "Allow multiple windows": "Разрешить несколько окон",
   "Full screen": "В полноэкранном режиме",
+  "Desktop only": "Только на рабочем столе",
   "Dodge windows": "Уступать окнам",
   "Hide the taskbar whenever a window overlaps it; move the pointer to the edge to bring it back.": "Скрывать панель задач, когда её перекрывает окно; подведите курсор к краю экрана, чтобы вернуть её.",
   "Show again": "Показать снова",

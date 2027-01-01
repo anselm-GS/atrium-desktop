@@ -394,6 +394,9 @@ TEST(DisplaySettingsTest, StageDragMergeAndFlags)
                 parsed.menuBarAutoHide == L"always" && Settings::FromJson(LR"({"menuBarAutoHide":"__invalid__"})", Settings{}, parsed) &&
                 parsed.menuBarAutoHide == L"never" && Settings::FromJson(parsed.ToJson(), Settings{}, parsed) && parsed.menuBarAutoHide == L"never")
         << "menuBarAutoHide defaults to never, fullscreen/always survive saving, and bad values fall back to never";
+    EXPECT_TRUE(Settings::FromJson(LR"({"menuBarAutoHide":"desktop"})", Settings{}, parsed) && parsed.menuBarAutoHide == L"desktop" &&
+                Settings::FromJson(parsed.ToJson(), Settings{}, parsed) && parsed.menuBarAutoHide == L"desktop" && !parsed.menuBarDodge)
+        << "desktop-only visibility survives saving without enabling menuBarDodge";
     EXPECT_TRUE(!defaults.menuBarDodge && Settings::FromJson(LR"({"menuBarDodge":true})", Settings{}, parsed) && parsed.menuBarDodge &&
                 Settings::FromJson(parsed.ToJson(), Settings{}, parsed) && parsed.menuBarDodge)
         << "menuBarDodge is off by default, and on survives saving";

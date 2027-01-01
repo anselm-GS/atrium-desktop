@@ -165,8 +165,7 @@ public sealed partial class MainWindow
         MainMenuBar.MenuBarAppsDragCompleted += OnMenuBarAppsDragCompleted;
         MainMenuBar.MenuBarRunningOnlyToggled += OnMenuBarRunningOnlyToggled;
         SideMenuBar.MenuBarSwitch.Toggled += OnMenuBarToggled;
-        foreach (var radio in new[] { SideMenuBar.MenuBarHideNever, SideMenuBar.MenuBarHideFullscreen, SideMenuBar.MenuBarHideAlways })
-            radio.Checked += OnMenuBarAutoHideChecked;
+        SideMenuBar.MenuBarVisibilityPicker.SelectionChanged += OnMenuBarVisibilityChanged;
         SideMenuBar.MenuBarDodge.Toggled += (_, _) =>
         {
             if (_loading) return;
@@ -207,12 +206,9 @@ public sealed partial class MainWindow
         RefreshMenuBarApps();
         MainMenuBar.MenuBarRunningOnlySwitch.IsOn = CurrentSettings.MenuBarAppsRunningOnly;
         SideMenuBar.MenuBarSwitch.IsOn = CurrentSettings.MenuBar;
-        (CurrentSettings.MenuBarAutoHide switch
-        {
-            "fullscreen" => SideMenuBar.MenuBarHideFullscreen,
-            "always" => SideMenuBar.MenuBarHideAlways,
-            _ => SideMenuBar.MenuBarHideNever,
-        }).IsChecked = true;
+        var picker = SideMenuBar.MenuBarVisibilityPicker;
+        picker.SelectedItem = picker.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Tag as string == CurrentSettings.MenuBarAutoHide)
+            ?? picker.Items[0];
         SideMenuBar.MenuBarDodge.IsOn = CurrentSettings.MenuBarDodge;
         SideMenuBar.MenuBarFullscreenHide.IsOn = CurrentSettings.MenuBarFullscreenHide;
         UpdateMenuBarVisibilityRows();
@@ -334,10 +330,9 @@ public sealed partial class MainWindow
 
     private void OnMenuBarToggled(object s, RoutedEventArgs e) => Set(x => x.MenuBar = SideMenuBar.MenuBarSwitch.IsOn);
 
-    // The show mode, as the taskbar's: dodge also applies to never/fullscreen, "Hide for full-screen apps" only to never.
-    private void OnMenuBarAutoHideChecked(object s, RoutedEventArgs e)
+    private void OnMenuBarVisibilityChanged(object s, SelectionChangedEventArgs e)
     {
-        if (_loading || s is not RadioButton { Tag: string tag }) return;
+        if (_loading || SideMenuBar.MenuBarVisibilityPicker.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
         Set(x => x.MenuBarAutoHide = tag);
         UpdateMenuBarVisibilityRows();
     }
@@ -345,7 +340,7 @@ public sealed partial class MainWindow
     private void UpdateMenuBarVisibilityRows()
     {
         string mode = CurrentSettings.MenuBarAutoHide;
-        SideMenuBar.MenuBarDodge.Visibility = mode != "always" ? Visibility.Visible : Visibility.Collapsed;
+        SideMenuBar.MenuBarDodge.Visibility = mode is "never" or "fullscreen" ? Visibility.Visible : Visibility.Collapsed;
         SideMenuBar.MenuBarFullscreenHide.Visibility = mode == "never" ? Visibility.Visible : Visibility.Collapsed;
     }
 

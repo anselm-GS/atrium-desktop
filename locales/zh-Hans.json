@@ -392,6 +392,7 @@
   "Only on the primary display": "仅在系统主显示器显示",
   "Allow multiple windows": "允许多开",
   "Full screen": "全屏时隐藏",
+  "Desktop only": "仅在桌面显示",
   "Dodge windows": "避让窗口",
   "Hide the taskbar whenever a window overlaps it; move the pointer to the edge to bring it back.": "有窗口与任务栏重叠时自动隐藏任务栏，鼠标移到屏幕边缘即可唤出。",
   "Show again": "再弹一次",

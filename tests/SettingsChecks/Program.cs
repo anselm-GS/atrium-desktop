@@ -133,6 +133,10 @@ Require(new BarSettings().MenuBarAutoHide == "never" &&
         BarSettings.FromJson(JsonNode.Parse("""{"menuBarDodge":true}""")!.AsObject(), new()) is { MenuBarDodge: true } &&
         !new BarSettings().MenuBarDodge,
     "The menu bar stays visible by default; fullscreen/always and dodge survive round trips and invalid modes fall back to never.");
+var desktopOnly = BarSettings.FromJson(JsonNode.Parse("""{"menuBarAutoHide":"desktop"}""")!.AsObject(), new());
+Require(desktopOnly.MenuBarAutoHide == "desktop" && !new BarSettings().SameAs(desktopOnly) &&
+        BarSettings.FromJson(desktopOnly.ToJson(), new()) is { MenuBarAutoHide: "desktop", MenuBarDodge: false },
+    "Desktop-only visibility marks settings dirty and survives a round trip without enabling dodge.");
 var dodgeOn = BarSettings.FromJson(JsonNode.Parse("""{"barDodge":true}""")!.AsObject(), new());
 Require(!new BarSettings().BarDodge && dodgeOn.BarDodge &&
         BarSettings.FromJson(dodgeOn.ToJson(), new()).BarDodge && !new BarSettings().SameAs(dodgeOn) &&

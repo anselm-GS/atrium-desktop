@@ -392,6 +392,7 @@
   "Only on the primary display": "Yalnızca birincil ekranda",
   "Allow multiple windows": "Birden çok pencereye izin ver",
   "Full screen": "Tam ekran",
+  "Desktop only": "Yalnızca masaüstünde",
   "Dodge windows": "Pencerelerden kaçın",
   "Hide the taskbar whenever a window overlaps it; move the pointer to the edge to bring it back.": "Bir pencere üzerine geldiğinde görev çubuğunu gizle; geri getirmek için imleci kenara götürün.",
   "Show again": "Tekrar göster",

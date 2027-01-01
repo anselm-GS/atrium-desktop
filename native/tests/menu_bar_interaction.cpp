@@ -31,6 +31,23 @@ struct MenuBarTestAccess {
     static size_t AppSlotCount(const MenuBar& bar) { return bar.appSlots_.size(); }
     static size_t AppIconCount(const MenuBar& bar) { return bar.appIcons_.size(); }
 
+    static void CheckDesktopOnlyHide(MenuBar& bar)
+    {
+        // A disconnected display keeps the bar hidden regardless of the test machine's foreground window.
+        ConfigureHiddenLayout(bar, {});
+        bar.shown_ = true;
+        bar.surface_.Show(bar.rect_, false, {}, false, false);
+        ASSERT_TRUE(bar.surface_.Visible());
+        ASSERT_TRUE(IsWindowVisible(bar.surface_.Hwnd()));
+        bar.visibility_ = {L"fullscreen", true, true};
+        bar.UpdateShown();
+        ASSERT_TRUE(bar.slide_.retracting);
+        bar.Apply(true, MenuBarStyle::Light, {}, {}, false, MenuBarVisibility{L"desktop"});
+        EXPECT_FALSE(bar.slide_.retracting);
+        EXPECT_FALSE(bar.surface_.Visible());
+        EXPECT_FALSE(IsWindowVisible(bar.surface_.Hwnd()));
+    }
+
     static void ConfigureApps(MenuBar& bar, const std::vector<PinnedApp>& apps, bool runningOnly = true)
     {
         bar.appIdentity = [](const PinnedApp& app) { return std::pair{app.path, std::wstring{}}; };
@@ -291,6 +308,17 @@ TEST(MenuBarInteractionTest, TemplatePreservesSilhouettesAndTrimsPadding)
     ASSERT_EQ(diagonal.height, 8);
     EXPECT_EQ(diagonal.Bytes()[3], 255);
     EXPECT_EQ(diagonal.Bytes()[7], 0);
+}
+
+TEST(MenuBarInteractionTest, DesktopOnlyIsExplicitAndFinishesAnInProgressHideImmediately)
+{
+    for (bool dodge : {false, true}) {
+        EXPECT_TRUE((MenuBarVisibility{L"desktop", true, dodge}.DesktopOnly()));
+        for (const auto* mode : {L"never", L"fullscreen", L"always"})
+            EXPECT_FALSE((MenuBarVisibility{mode, true, dodge}.DesktopOnly()));
+    }
+    MenuBar bar(GetModuleHandleW(nullptr), L"disconnected-test-display", false);
+    MenuBarTestAccess::CheckDesktopOnlyHide(bar);
 }
 
 TEST(MenuBarInteractionTest, DisabledAppBarCannotInterceptClicksAfterShellReshow)
