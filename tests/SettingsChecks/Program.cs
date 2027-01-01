@@ -1129,10 +1129,10 @@ finally
     var cppLegacy = CppLegacyRegex().Matches(Slice(cppFacesH, "kLegacy[] =")).ToDictionary(m => m.Groups[2].Value, m => m.Groups[1].Value);
     var csCities = CsCityRegex().Matches(Slice(csFaces, "WorldCities ="))
         .Select(m => (Name: m.Groups[1].Value, Zone: m.Groups[2].Value, Legacy: m.Groups[3].Value)).ToList();
-    Require(cppCities.Count == 29 && csCities.Count == 29 &&
+    Require(cppCities.Count == 30 && csCities.Count == 30 &&
             cppCities.Zip(csCities).All(p => p.First.Name == p.Second.Name && p.First.Zone == p.Second.Zone &&
                                              cppLegacy.TryGetValue(p.Second.Name, out string? leg) && leg == p.Second.Legacy),
-        "WorldCities in widget_faces.{h,cpp} and WidgetFaces.cs must have 29 identical entries.");
+        "WorldCities in widget_faces.{h,cpp} and WidgetFaces.cs must have 30 identical entries.");
     Require(zhHans["Local"]?.GetValue<string>() == "本地" &&
             csCities.All(c => zhHans[c.Name]?.GetValue<string>() == c.Legacy),
         "Every canonical WorldCities key and Local must match locales/zh-Hans.json.");
