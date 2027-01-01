@@ -1010,11 +1010,8 @@ void ApplyAllBarBadges(std::vector<TaskItem>& items, const std::vector<FlashingT
 // Each window its own icon, in the order the windows came (barCombine off).
 std::vector<TaskItem> SplitBarWindows(const std::vector<TaskItem>& items)
 {
-    static std::unordered_map<HWND, uint64_t> seen;
-    static uint64_t next = 0;
-    std::erase_if(seen, [](const auto& kv) { return !IsWindow(kv.first); });
     return SplitTaskWindows(
-        items, [](HWND w) { return seen.try_emplace(w, ++next).first->second; },
+        items, [](HWND w) { return g_app.tasks->WindowOrder(w); },
         [](HWND w) {
             wchar_t text[256] = {};
             InternalGetWindowText(w, text, ARRAYSIZE(text)); // never sends WM_GETTEXT: a hung window cannot block

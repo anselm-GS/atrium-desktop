@@ -970,7 +970,7 @@ void MenuBar::PaintLyrics(Canvas& c, const Item& it, D2D1_COLOR_F ink)
     if (next == 0)
         c.Continue();
     else if (next > 0)
-        SetTimer(surface_.Hwnd(), kLyricTimer, UINT(std::min(next, 60000.0)), nullptr);
+        SetTimer(surface_.Hwnd(), kLyricTimer, lyricClock_.WakeDelayMs(next), nullptr);
 }
 
 // The pointer at rest on the lyrics brings the keys, once it has left the words come back.
@@ -1205,11 +1205,13 @@ void MenuBar::SetIme(const std::wstring& glyph)
 {
     if (glyph == ime_)
         return;
+    const bool relayout = glyph.empty() != ime_.empty();
     ime_ = glyph;
-    if (on_) {
+    if (!on_ || !Shows(L"ime"))
+        return;
+    if (relayout)
         Layout();
-        surface_.Invalidate();
-    }
+    surface_.Invalidate();
 }
 
 void MenuBar::SetMusic(std::shared_ptr<MusicFeed> feed, bool shown, std::wstring tip)
